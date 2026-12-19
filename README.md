@@ -26,7 +26,7 @@ Tested on a MacBook Neo:
 
 | Game | Result |
 | --- | --- |
-| BONELAB | Plays. Smooth for the first minutes, then short stalls can appear when the Mac runs low on memory. |
+| BONELAB | Plays. Smooth tho small lags here and there. |
 
 ## Install
 
