@@ -1,0 +1,11 @@
+add_library(questemulator_steam STATIC abi.cpp bridge.cpp cpp.cpp library.cpp
+  generated/sdk163.cpp generated/sdk164.cpp generated/sdk165.cpp)
+target_include_directories(questemulator_steam PRIVATE ${PROJECT_SOURCE_DIR}/third_party)
+target_link_libraries(questemulator_steam PUBLIC questemulator_common questemulator_runtime PRIVATE miniz)
+target_compile_options(questemulator_steam PRIVATE -Wall -Wextra)
+if(WIN32)
+  target_sources(questemulator_steam PRIVATE ../../platform/win32/steam_client.cpp)
+  target_link_libraries(questemulator_steam PRIVATE advapi32)
+else()
+  target_sources(questemulator_steam PRIVATE ../../platform/posix/steam_client.cpp)
+endif()

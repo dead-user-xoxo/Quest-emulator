@@ -1,0 +1,12 @@
+prefix=
+exec_prefix=
+libdir=${pcfiledir}/../../../libswscale
+includedir=/private/tmp/claude-501/s/812876778732/scratchpad/ffm/ffmpeg-8.1.3
+
+Name: libswscale
+Description: FFmpeg image rescaling library
+Version: 9.5.103
+Requires:  libavutil >= 60.26.103
+Conflicts:
+Libs: -L${libdir} -Wl,-rpath,${libdir} -lswscale 
+Cflags: -I${includedir}

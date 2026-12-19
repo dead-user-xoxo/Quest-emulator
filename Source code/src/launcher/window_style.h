@@ -1,0 +1,16 @@
+// Native window chrome tweaks (dark title bar blended with the app background)
+// and backend choice.
+#pragma once
+struct SDL_Window;
+namespace questemulator::launcher {
+void style_native_window(SDL_Window* window, unsigned char r, unsigned char g, unsigned char b);
+// Before SDL_Init: the platform's native video backend (Wayland on Linux; in
+// gamescope its Xwayland, see environment::gamescope_xwayland), unless the
+// user chose one with SDL_VIDEO_DRIVER.
+void prefer_native_video_driver();
+// What to tell the user when SDL video cannot start.
+const char* video_unavailable_message();
+// Whether the launcher frames its own window with an integrated titlebar
+// (Windows and Linux desktop; Android panels keep the headset's OS frame).
+bool client_side_decorations();
+}

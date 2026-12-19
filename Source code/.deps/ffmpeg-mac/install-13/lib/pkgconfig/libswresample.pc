@@ -1,0 +1,14 @@
+prefix=/private/tmp/claude-501/s/861615516035/scratchpad/ffm13/install
+exec_prefix=${prefix}
+libdir=/private/tmp/claude-501/s/861615516035/scratchpad/ffm13/install/lib
+includedir=/private/tmp/claude-501/s/861615516035/scratchpad/ffm13/install/include
+
+Name: libswresample
+Description: FFmpeg audio resampling library
+Version: 6.3.103
+Requires: 
+Requires.private: libavutil >= 60.26.103
+Conflicts:
+Libs: -L${libdir}  -lswresample 
+Libs.private: -lm
+Cflags: -I${includedir}

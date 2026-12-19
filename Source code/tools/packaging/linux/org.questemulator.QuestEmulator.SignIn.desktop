@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Quest Emulator sign-in
+Comment=Hands Meta's sign-in address back to Quest Emulator
+Exec=questemulator-flatpak.sh --sign-in-callback %u
+Icon=org.questemulator.QuestEmulator
+NoDisplay=true
+Terminal=false
+MimeType=x-scheme-handler/oculus;

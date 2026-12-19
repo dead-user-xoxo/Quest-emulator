@@ -1,0 +1,70 @@
+// Resolution and frame rate overrides from the launcher's Display settings.
+// By default games render at the host runtime's recommended size and run at
+// its rate; QUESTEMULATOR_RESOLUTION and QUESTEMULATOR_FRAME_RATE opt into others:
+//   QUESTEMULATOR_RESOLUTION = runtime | <width>x<height> | <percent>%
+//     A size is per eye; a percent scales the host's recommended pixel count
+//     (each side by its square root), like SteamVR's render resolution.
+//     Both are clamped to the host's maximum image size.
+//   QUESTEMULATOR_FRAME_RATE = runtime | <hertz>
+//     A host with XR_FB_display_refresh_rate switches to a rate it lists and
+//     keeps its own for any other. A host without it keeps its rate and the
+//     game is paced to at most this one.
+//   QUESTEMULATOR_MIRROR = cropped | full | off
+//     The desktop mirror window (xr/desktop_mirror.h): one eye cropped to
+//     fill the window, the whole eye letterboxed, or no window. Unset is
+//     off: the launcher passes its setting (default cropped); harness and
+//     direct runtime launches get no window.
+//   QUESTEMULATOR_MIRROR_EYE = left | right
+//     The eye the mirror shows; unset or anything else is the left.
+#pragma once
+#include "xr/display_size.h"
+#include <vulkan/vulkan.h>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string_view>
+#include <vector>
+
+namespace questemulator::xr {
+// The override from the environment, read on each call.
+DisplayOverride display_override();
+// Applies the override to host views of a primary stereo (or mono) configuration in
+// place. Each view's maximum becomes that size, the target: it already includes the
+// host's supersampling. A compensated game is recommended the target divided by its
+// multiplier (eye_scale.h).
+void apply_display_override(XrViewConfigurationView* views, std::uint32_t count);
+// The per-eye sizes of the views games are given (the larger of the two):
+// `target`, the host's recommendation or the Display setting's size, which is
+// also the views' maximum, and `told`, their recommendation: the target, or
+// less for a game whose multiplier is compensated (eye_scale.h). Zero when the
+// host has no views.
+struct ReportedEye {
+  VkExtent2D told{}, target{};
+};
+ReportedEye reported_eye();
+// The Android display a game is given for an eye of this size: a Quest's
+// display is its two panels side by side, and each panel is about 1.25 times
+// the eye size it recommends on each side (Quest 3: 2064x2208 panels for a
+// 1680x1760 eye, Quest 2: 1832x1920 for 1440x1584). Unreal clamps its views to
+// the window: at the old fixed 1920x1080 window a 2800x2856 eye only got its
+// bottom-left 1920x1080 drawn. Zero sides give the 1920x1080 default.
+VkExtent2D android_display_size(VkExtent2D eye);
+// The rate a host with XR_FB_display_refresh_rate switches to, from the rates it
+// lists; nullopt keeps the host's own (no override, or a rate it does not list).
+std::optional<float> supported_override_rate(float rate, const float* rates, std::uint32_t count);
+
+enum class MirrorMode { off, cropped, full };
+MirrorMode parse_mirror_mode(std::string_view value);
+// QUESTEMULATOR_MIRROR, read once per process.
+MirrorMode mirror_mode();
+// The mirrored view's index in a projection: 0 left, 1 right.
+std::uint32_t parse_mirror_eye(std::string_view value);
+// QUESTEMULATOR_MIRROR_EYE, read once per process.
+std::uint32_t mirror_eye();
+// QUESTEMULATOR_MIRROR_FULLSCREEN = on: the mirror opens fullscreen (F11 switches
+// either way while it shows). Read once per process.
+bool mirror_fullscreen();
+// The view the mirror shows of a projection with `view_count` views: the chosen
+// eye, or the only view of a mono one.
+inline std::uint32_t mirror_view(std::uint32_t view_count, std::uint32_t eye) { return eye < view_count ? eye : 0; }
+} // namespace questemulator::xr

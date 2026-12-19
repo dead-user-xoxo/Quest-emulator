@@ -1,0 +1,77 @@
+install prefix            /private/tmp/claude-501/s/812876778732/scratchpad/ffm/install
+source path               /private/tmp/claude-501/s/812876778732/scratchpad/ffm/ffmpeg-8.1.3
+C compiler                clang
+C library                 
+ARCH                      aarch64 (generic)
+big-endian                no
+runtime cpu detection     yes
+NEON enabled              yes
+DOTPROD enabled           yes
+I8MM enabled              yes
+SVE enabled               yes
+SVE2 enabled              yes
+SME enabled               yes
+SME-I16I64 enabled        yes
+SME2 enabled              yes
+debug symbols             no
+strip symbols             yes
+optimize for size         no
+optimizations             yes
+static                    no
+shared                    yes
+network support           no
+threading support         pthreads
+safe bitstream reader     yes
+texi2html enabled         no
+perl enabled              yes
+pod2man enabled           yes
+makeinfo enabled          no
+makeinfo supports HTML    no
+experimental features     yes
+xmllint enabled           yes
+
+External libraries:
+
+External libraries providing hardware acceleration:
+vulkan
+
+Libraries:
+avcodec                 avutil                  swscale
+avformat                swresample
+
+Programs:
+
+Enabled decoders:
+aac                     flac                    opus
+ac3                     h264                    vp8
+av1                     hevc                    vp9
+eac3                    mp3float
+
+Enabled encoders:
+
+Enabled hwaccels:
+av1_vulkan              hevc_vulkan
+h264_vulkan             vp9_vulkan
+
+Enabled parsers:
+ac3                     flac                    opus
+av1                     mpegaudio               vp9
+
+Enabled demuxers:
+flac                    mov
+matroska                mp3
+
+Enabled muxers:
+
+Enabled protocols:
+
+Enabled filters:
+
+Enabled bsfs:
+vp9_superframe_split
+
+Enabled indevs:
+
+Enabled outdevs:
+
+License: LGPL version 2.1 or later

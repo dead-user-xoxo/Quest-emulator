@@ -1,0 +1,14 @@
+prefix=/private/tmp/claude-501/s/812876778732/scratchpad/ffm/install
+exec_prefix=${prefix}
+libdir=/private/tmp/claude-501/s/812876778732/scratchpad/ffm/install/lib
+includedir=/private/tmp/claude-501/s/812876778732/scratchpad/ffm/install/include
+
+Name: libavutil
+Description: FFmpeg utility library
+Version: 60.26.103
+Requires: 
+Requires.private: 
+Conflicts:
+Libs: -L${libdir}  -lavutil 
+Libs.private: -lm -framework CoreFoundation -framework CoreVideo -framework CoreMedia -pthread
+Cflags: -I${includedir}

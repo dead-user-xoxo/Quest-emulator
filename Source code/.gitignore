@@ -1,0 +1,7 @@
+.deps/
+dist/
+*.bak*
+.DS_Store
+QuestEmulator-mac/
+__pycache__/
+*.pyc

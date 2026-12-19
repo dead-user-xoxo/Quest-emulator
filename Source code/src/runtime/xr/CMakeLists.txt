@@ -1,0 +1,97 @@
+# Headers, registry and loader deliberately come from the same pinned SDK.
+include(${PROJECT_SOURCE_DIR}/cmake/OpenXRSdk.cmake)
+
+# Use the same Vulkan declarations as GLES and guest Vulkan.
+FetchContent_GetProperties(questemulator_vulkan_headers)
+if(NOT TARGET Vulkan::Headers)
+  add_library(questemulator_xr_vulkan_headers INTERFACE)
+  target_include_directories(questemulator_xr_vulkan_headers SYSTEM INTERFACE ${questemulator_vulkan_headers_SOURCE_DIR}/include)
+  add_library(Vulkan::Headers ALIAS questemulator_xr_vulkan_headers)
+endif()
+add_library(questemulator_host_xr STATIC host_xr.cpp eye_gaze.cpp display_memory.cpp display_override.cpp eye_scale.cpp vulkan_layers.cpp openxr_layers.cpp)
+target_include_directories(questemulator_host_xr PUBLIC ${PROJECT_SOURCE_DIR}/src/runtime)
+target_link_libraries(questemulator_host_xr PUBLIC questemulator_common OpenXR::openxr_loader Vulkan::Headers)
+if(WIN32)
+  target_sources(questemulator_host_xr PRIVATE ../platform/win32/xr_native.cpp ../platform/win32/vulkan_layers.cpp ../platform/win32/openxr_layers.cpp)
+  target_link_libraries(questemulator_host_xr PRIVATE version)
+else()
+  target_sources(questemulator_host_xr PRIVATE ../platform/posix/xr_native.cpp ../platform/posix/vulkan_layers.cpp ../platform/posix/openxr_layers.cpp)
+  target_link_libraries(questemulator_host_xr PRIVATE ${CMAKE_DL_LIBS})
+endif()
+
+add_library(questemulator_xr_capture STATIC capture.cpp)
+target_include_directories(questemulator_xr_capture PUBLIC ${PROJECT_SOURCE_DIR}/src/runtime)
+target_link_libraries(questemulator_xr_capture PUBLIC Vulkan::Headers OpenXR::headers PRIVATE zlibstatic)
+
+add_library(questemulator_xr STATIC system_keyboard.cpp gamepads.cpp stats_overlay.cpp stats_panel.cpp panel_window.cpp panel_xr.cpp passthrough_source.cpp passthrough_source_sbn1.cpp color_space.cpp color_images.cpp sphere_images.cpp guest_images.cpp desktop_mirror.cpp mirror_window.cpp dev_dump.cpp session.cpp host_teardown.cpp sanitize.cpp clock.cpp reference_spaces.cpp menu_chord.cpp grip_toggle.cpp bindings.cpp openvr_devices.cpp hands.cpp angle_images.cpp haptic_output.cpp haptic_sequence.cpp trial_timer.cpp
+  ../hle/openxr/state.cpp ../hle/openxr/openxr.cpp ../hle/openxr/graphics.cpp
+  ../hle/openxr/extensions.cpp ../hle/openxr/actions.cpp ../hle/openxr/controller_layer.cpp ../hle/openxr/register.cpp ../hle/openxr/a32.cpp ../hle/openxr/hands.cpp
+  ../hle/openxr/spaces.cpp ../hle/openxr/haptics.cpp ../hle/openxr/spatial.cpp ../hle/openxr/debug_utils.cpp
+  ../hle/openxr/android_surface.cpp
+  ../hle/openxr/passthrough.cpp ../hle/openxr/passthrough_images.cpp ../hle/openxr/passthrough_camera.cpp ../hle/openxr/sphere_layers.cpp
+  ../hle/openxr/image_upload.cpp ../hle/openxr/passthrough_report.cpp ../hle/openxr/layer_layout.cpp
+  ../hle/vrapi/vrapi.cpp ../hle/vrapi/swapchains.cpp ../hle/vrapi/swapchain_common.cpp ../hle/vrapi/runtime_host.cpp ../hle/vrapi/input.cpp
+  ../hle/vrapi/layers.cpp ../hle/vrapi/drawn_layers.cpp ../hle/vrapi/a32.cpp
+  ../hle/vrapi/haptics.cpp ../hle/vrapi/remote_emulation.cpp
+  ../hle/vrapi/vulkan_images.cpp
+  ../hle/vrapi/properties.cpp ../hle/vrapi/integration.cpp ../hle/vrapi/register.cpp)
+if(WIN32)
+  target_sources(questemulator_xr PRIVATE ../platform/win32/mirror_process.cpp ../platform/win32/xr_clock.cpp ../platform/win32/passthrough_source.cpp ../platform/win32/passthrough_source_sbn1.cpp
+    ../platform/win32/tracked_camera.cpp)
+  # Structured exception guards around the OpenVR client's calls.
+  set_source_files_properties(../platform/win32/tracked_camera.cpp PROPERTIES COMPILE_OPTIONS "-fms-extensions")
+  target_link_libraries(questemulator_xr PRIVATE bcrypt)
+else()
+  target_sources(questemulator_xr PRIVATE ../platform/posix/mirror_process.cpp ../platform/posix/xr_clock.cpp ../platform/posix/passthrough_source.cpp ../platform/posix/passthrough_source_sbn1.cpp
+    ../platform/posix/tracked_camera.cpp)
+  target_link_libraries(questemulator_xr PRIVATE ${CMAKE_DL_LIBS})
+endif()
+target_include_directories(questemulator_xr PUBLIC ${PROJECT_SOURCE_DIR}/src/runtime)
+target_link_libraries(questemulator_xr PUBLIC questemulator_host_xr questemulator_runtime questemulator_vulkan PRIVATE questemulator_java questemulator_xr_capture SDL3::SDL3-static)
+if(EXISTS "${PROJECT_SOURCE_DIR}/src/runtime/gfx/xr_images.h")
+  target_compile_definitions(questemulator_xr PRIVATE QUESTEMULATOR_XR_HAS_ANGLE)
+  target_link_libraries(questemulator_xr PUBLIC questemulator_gfx)
+endif()
+
+add_executable(questemulator_xr_probe ${PROJECT_SOURCE_DIR}/tools/xr_probe/main.cpp)
+target_link_libraries(questemulator_xr_probe PRIVATE questemulator_xr)
+
+# The headless fallback ships with the runtime, independently of test builds.
+add_subdirectory(${PROJECT_SOURCE_DIR}/tests/mock_openxr_runtime
+                 ${CMAKE_CURRENT_BINARY_DIR}/mock_openxr_runtime)
+add_dependencies(questemulator-runtime questemulator_mock_openxr_runtime)
+
+if(NOT TARGET Python3::Interpreter)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+endif()
+set(color_generated ${CMAKE_CURRENT_BINARY_DIR}/generated)
+foreach(color_shader IN ITEMS vert frag ms_frag passthrough_frag passthrough_ms_frag layer_frag)
+  if(color_shader STREQUAL "vert")
+    set(color_source shaders/color.vert)
+    set(color_defines)
+  elseif(color_shader STREQUAL "layer_frag")
+    set(color_source shaders/layer.frag)
+    set(color_defines)
+  else()
+    set(color_source shaders/color.frag)
+    if(color_shader MATCHES "(^|_)ms_frag$")
+      set(color_defines -DMULTISAMPLE=1)
+    else()
+      set(color_defines)
+    endif()
+  endif()
+  if(color_shader MATCHES "^passthrough_")
+    list(APPEND color_defines -DPASSTHROUGH_ALPHA=1)
+  endif()
+  add_custom_command(OUTPUT ${color_generated}/color_${color_shader}.inc
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${color_generated}
+    COMMAND $<TARGET_FILE:glslang-standalone> -V --target-env vulkan1.0
+      ${color_defines} ${CMAKE_CURRENT_SOURCE_DIR}/${color_source}
+      -o ${color_generated}/color_${color_shader}.spv
+    COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/codegen/vk_spirv.py
+      ${color_generated}/color_${color_shader}.spv ${color_generated}/color_${color_shader}.inc
+    DEPENDS glslang-standalone ${color_source} ${PROJECT_SOURCE_DIR}/tools/codegen/vk_spirv.py
+    VERBATIM)
+  target_sources(questemulator_xr PRIVATE ${color_generated}/color_${color_shader}.inc)
+endforeach()
+target_include_directories(questemulator_xr PRIVATE ${color_generated})

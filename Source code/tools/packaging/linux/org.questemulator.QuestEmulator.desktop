@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Quest Emulator
+GenericName=Quest game runtime
+Comment=Play Meta Quest games on PC VR
+Exec=questemulator %U
+Icon=org.questemulator.QuestEmulator
+Terminal=false
+Categories=Game;
+Keywords=VR;OpenXR;Quest;
+StartupWMClass=org.questemulator.QuestEmulator

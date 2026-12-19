@@ -1,0 +1,26 @@
+# Prebuilt Linux release (tools/packaging/linux/build_packages.sh aur).
+pkgname=questemulator-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Play Meta Quest games on PC VR (prebuilt Linux release)"
+arch=('x86_64')
+url="https://questemulator-emu.org/"
+license=('GPL-3.0-or-later')
+depends=('glibc>=2.35' 'gcc-libs')
+optdepends=('vulkan-icd-loader: Vulkan loader (required to run games)'
+            'libsecret: keep sign-ins in the desktop keyring'
+            'fontconfig: system fonts in the launcher')
+provides=('questemulator')
+conflicts=('questemulator')
+options=('!strip' '!debug')
+source=("QuestEmulator-${pkgver}-linux-x86_64.tar.gz::https://questemulator.invalid/questemulator/releases/download/v${pkgver}/questemulator-${pkgver}-linux-x86_64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+  cd "$srcdir/QuestEmulator-linux64"
+  install -d "$pkgdir/opt/questemulator" "$pkgdir/usr/bin" "$pkgdir/usr/share"
+  cp -a share/. "$pkgdir/usr/share/"
+  find . -mindepth 1 -maxdepth 1 ! -name share -exec cp -a {} "$pkgdir/opt/questemulator/" \;
+  ln -s /opt/questemulator/questemulator "$pkgdir/usr/bin/questemulator"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

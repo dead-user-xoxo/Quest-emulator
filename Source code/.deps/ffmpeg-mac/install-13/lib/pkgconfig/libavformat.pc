@@ -1,0 +1,14 @@
+prefix=/private/tmp/claude-501/s/861615516035/scratchpad/ffm13/install
+exec_prefix=${prefix}
+libdir=/private/tmp/claude-501/s/861615516035/scratchpad/ffm13/install/lib
+includedir=/private/tmp/claude-501/s/861615516035/scratchpad/ffm13/install/include
+
+Name: libavformat
+Description: FFmpeg container format library
+Version: 62.12.103
+Requires: 
+Requires.private: libavcodec >= 62.28.103, libswresample >= 6.3.103, libavutil >= 60.26.103
+Conflicts:
+Libs: -L${libdir}  -lavformat 
+Libs.private: -lm
+Cflags: -I${includedir}

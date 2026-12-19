@@ -1,0 +1,14 @@
+prefix=/private/tmp/claude-501/s/812876778732/scratchpad/ffm/install
+exec_prefix=${prefix}
+libdir=/private/tmp/claude-501/s/812876778732/scratchpad/ffm/install/lib
+includedir=/private/tmp/claude-501/s/812876778732/scratchpad/ffm/install/include
+
+Name: libswscale
+Description: FFmpeg image rescaling library
+Version: 9.5.103
+Requires: 
+Requires.private: libavutil >= 60.26.103
+Conflicts:
+Libs: -L${libdir}  -lswscale 
+Libs.private: -lm
+Cflags: -I${includedir}

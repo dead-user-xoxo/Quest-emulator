@@ -1,0 +1,45 @@
+# Builds and tests every push to main and every pull request on Windows and Linux.
+name: CI
+
+# Changes that only touch documentation or issue templates build nothing.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "LICENSES/**", ".github/ISSUE_TEMPLATE/**"]
+  pull_request:
+    paths-ignore: ["**.md", "docs/**", "LICENSES/**", ".github/ISSUE_TEMPLATE/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read  # earlier runs' artifacts (.github/actions/earlier-result)
+
+jobs:
+  windows:
+    # The private development mirror does not spend Actions minutes.
+    if: github.repository == 'questemulator/questemulator'
+    uses: ./.github/workflows/windows.yml
+  linux:
+    if: github.repository == 'questemulator/questemulator'
+    uses: ./.github/workflows/linux.yml
+  linux-arm64:
+    # The Steam Frame stand-in: shared code and its tests on a native arm64 runner.
+    if: github.repository == 'questemulator/questemulator'
+    uses: ./.github/workflows/linux-arm64.yml
+  android:
+    # The Android headset APK: built, checked, and started in an emulator.
+    if: github.repository == 'questemulator/questemulator'
+    uses: ./.github/workflows/android.yml
+
+  # Last: drop superseded caches so the next run's toolchain and compiler caches are not evicted.
+  cache-cleanup:
+    needs: [windows, linux, linux-arm64, android]
+    if: always() && github.repository == 'questemulator/questemulator'
+    permissions:
+      actions: write
+      pull-requests: read
+    uses: ./.github/workflows/cache-cleanup.yml

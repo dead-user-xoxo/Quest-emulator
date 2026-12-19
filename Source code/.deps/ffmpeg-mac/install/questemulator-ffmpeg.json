@@ -1,0 +1,1 @@
+{"recipe": {"version": "8.1.3", "note": "built on macOS arm64 with the flags from tools/ffmpeg/ffmpeg.lock.json (minus --disable-x86asm change: none), LGPL 2.1+"}}
